@@ -1,0 +1,6 @@
+# Local binaries produced by `go build` in the project root.
+/laser-meter-ble-keyboard
+/laser-meter-ble-keyboard.exe
+
+# Editor and operating-system files.
+.DS_Store
