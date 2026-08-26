@@ -19,7 +19,7 @@ jobs:
             runner: macos-14
             asset: laser-meter-ble-keyboard-darwin-arm64
           - platform: macOS Intel
-            runner: macos-13
+            runner: macos-15-intel
             asset: laser-meter-ble-keyboard-darwin-amd64
           - platform: Linux x64
             runner: ubuntu-latest
