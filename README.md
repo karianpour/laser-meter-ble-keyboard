@@ -38,6 +38,22 @@ go run ./cmd/laser-meter-ble-keyboard --device TLM165s --format m
 go build -o laser-meter-ble-keyboard ./cmd/laser-meter-ble-keyboard
 ```
 
+## Releases
+
+Published binaries belong in GitHub Releases, rather than in the source tree.
+Pushing a version tag such as `v0.1.0` runs the release workflow, which builds
+native binaries for macOS Apple Silicon, macOS Intel, Linux x64, and Windows
+x64. It publishes those files with `SHA256SUMS.txt` as a GitHub Release.
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Download the matching asset from the repository's **Releases** page and verify
+it against the published checksum before running it. macOS may require the
+user to approve an unsigned downloaded app in System Settings before first use.
+
 The first supported devices are:
 
 | Device | BLE advertised name | Measurement source | Decoder |
