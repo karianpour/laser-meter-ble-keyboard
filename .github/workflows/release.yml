@@ -1,57 +1,10 @@
-name: Release
-
-on:
-  push:
-    tags:
-      - "v*"
-
-permissions:
-  contents: write
-
-jobs:
-  build:
-    name: Build ${{ matrix.platform }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macOS Apple Silicon
-            runner: macos-14
-            asset: laser-meter-ble-keyboard-darwin-arm64
-          - platform: macOS Intel
-            runner: macos-15-intel
-            asset: laser-meter-ble-keyboard-darwin-amd64
-          - platform: Linux x64
-            runner: ubuntu-latest
-            asset: laser-meter-ble-keyboard-linux-amd64
-          - platform: Windows x64
-            runner: windows-latest
-            asset: laser-meter-ble-keyboard-windows-amd64.exe
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-
-      - name: Build
-        shell: bash
-        run: |
-          mkdir -p dist
-          go build -trimpath -ldflags="-s -w" -o "dist/${{ matrix.asset }}" ./cmd/laser-meter-ble-keyboard
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.asset }}
-          path: dist/${{ matrix.asset }}
-          if-no-files-found: error
-
   publish:
     name: Publish GitHub release
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -67,4 +20,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            dist/*
