@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - platform: macOS Apple Silicon
-            runner: macos-14
+            runner: macos-15
             asset: laser-meter-ble-keyboard-darwin-arm64
           - platform: macOS Intel
             runner: macos-15-intel
@@ -29,9 +29,9 @@ jobs:
             asset: laser-meter-ble-keyboard-windows-amd64.exe
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
 
@@ -41,7 +41,7 @@ jobs:
           mkdir -p dist
           go build -trimpath -ldflags="-s -w" -o "dist/${{ matrix.asset }}" ./cmd/laser-meter-ble-keyboard
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
@@ -52,9 +52,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
