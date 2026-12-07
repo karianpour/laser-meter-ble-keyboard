@@ -47,9 +47,26 @@ jobs:
           path: dist/${{ matrix.asset }}
           if-no-files-found: error
 
+  macos-app:
+    name: Test and package the macOS app
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run Swift profile tests
+        run: xcodebuild test -project macos/LaserMeterKeyboard.xcodeproj -scheme LaserMeterKeyboard -destination 'platform=macOS'
+      - name: Package universal app
+        run: |
+          ./macos/build-app.sh
+          ditto -c -k --sequesterRsrc --keepParent "macos/build/Laser Meter Keyboard.app" Laser-Meter-Keyboard-macOS.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-app
+          path: Laser-Meter-Keyboard-macOS.zip
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub release
-    needs: build
+    needs: [build, macos-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

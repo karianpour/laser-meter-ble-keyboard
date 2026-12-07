@@ -1,8 +1,64 @@
-# Laser Meter BLE Keyboard — Design
+# Laser Meter BLE Keyboard
 
-## Purpose
+## macOS menu bar app
 
-Create a standalone Go command-line application that receives measurements from
+Laser Meter Keyboard runs on macOS 13 or later on Apple Silicon and Intel. Download
+`Laser-Meter-Keyboard-macOS.zip` from a release that includes the app, or build it
+locally with the macOS command-line developer tools:
+
+```sh
+./macos/build-app.sh
+open "macos/build/Laser Meter Keyboard.app"
+```
+
+For development in Xcode, open `macos/LaserMeterKeyboard.xcodeproj` and choose
+the **LaserMeterKeyboard** scheme. The default build uses ad hoc signing, so macOS can
+require fresh Accessibility permission after a rebuild. If you have a code-signing
+identity, set `LASER_METER_SIGNING_IDENTITY` to that identity when building to use
+the same signer across updates.
+
+1. Click the laser meter icon in the menu bar and choose **Find Meter…**. Allow Bluetooth
+   access when macOS asks. The picker scans for 20 seconds by default. Select a
+   supported meter and click **Connect**. A checkmark means it is ready to send readings.
+2. **Enable Keyboard Output** is on by default. Switch it off to keep receiving
+   readings in the menu. To grant typing permission, choose **Open Accessibility Settings…**.
+   Enable **Laser Meter Keyboard** under **Privacy & Security → Accessibility**.
+   If it is missing, click **+** and select the copy of the app you run.
+   If a local rebuild is already listed as enabled but the meter menu reports
+   that macOS denied access, use **Show This App in Finder**. Remove the old
+   entry with **−**, then add that exact app with **+** to approve the new build.
+   Click the destination field and take a new measurement.
+   Each distance is typed in the selected unit, followed by Return and a confirmation
+   sound. If **Last reading** updates and typing still fails after enabling access,
+   choose **Quit and Reopen App…**, then **Find Meter…** to reconnect.
+3. Use **Reconnect** after a lost connection, or **Restart Bluetooth Session** to
+   start a fresh scan. Output format, keyboard output and scan duration persist across launches.
+
+### Add a meter to the device table
+
+Open **Device Profiles…** to see the built-in TLM165s, Leica DISTO and Bosch GLM
+50 C entries. To register another unit with a known protocol, select a row,
+choose **Duplicate…**, and enter its advertised name. You can also select an
+unrecognized device under **Find Meter… → Show other nearby devices → Add
+Profile…**. This fills in its discovery details. Use **Copy protocol from** if
+another meter uses the same service, characteristic and packet format.
+
+For a new profile, enter the service UUID, notification characteristic UUID,
+measurement format and any optional hexadecimal start command required by the
+meter. The app supports TLM distance text, little-endian Float32 metres, Bosch
+GLM 50 C distance packets and plain decimal text in metres. A different packet
+layout requires a Swift decoder. Name matches ignore case and surrounding spaces.
+Use the Bluetooth identifier to match one particular unit, including an unnamed
+device. Save the profile, select the device in the picker and click **Connect**.
+
+The app stores custom profiles in
+`~/Library/Application Support/Laser Meter Keyboard/profiles.json`. Edits apply
+on the next connection. The app and Go CLI share the bundled defaults in
+`internal/device/profiles.json`.
+
+## Go command-line application
+
+The standalone Go command-line application receives measurements from
 supported Bluetooth Low Energy laser meters and types the measurement into the
 currently focused application, followed by Enter. The directory is deliberately
 self-contained so it can later become its own Git repository, tentatively named
@@ -63,7 +119,7 @@ The first supported devices are:
 
 | Device | BLE advertised name | Measurement source | Decoder |
 | --- | --- | --- | --- |
-| Leica DISTO | `DISTO 24252842` | Leica measurement notification characteristic (UUID to be confirmed from the existing commented configuration) | First 4 bytes as little-endian IEEE-754 `float32`, in metres |
+| Leica DISTO | `DISTO 24252842` | Leica measurement notification characteristic | First 4 bytes as little-endian IEEE-754 `float32`, in metres |
 | Bosch GLM 50 C | `Bosch GLM50C x5641` | AutoSync over the Bosch measurement characteristic | Single-distance readings in metres ([GLM 50 C protocol reference](https://github.com/tonygloaguen/GLM_tools#readme)) |
 | TLM165s | `TLM165s ` (including the currently observed trailing space) | Service `0000cafe-0000-1000-8000-00805f9b34fb`, characteristic `0000fff2-0000-1000-8000-00805f9b34fb` | `<DT…>` ASCII payload parsed as metres |
 
@@ -159,8 +215,7 @@ format the decoded measurement and pass it to `Keyboard`.
 ### Leica DISTO
 
 - Match advertised name `DISTO 24252842`.
-- Re-use the Leica service and characteristic UUIDs from the existing PoC once
-  they are identified/verified; they are not currently active in the PoC.
+- Use the Leica service and characteristic UUIDs from the bundled device table.
 - Require at least four notification bytes.
 - Decode the first four bytes as a little-endian IEEE-754 `float32` metre value.
 - Validate that the result is finite and non-negative before emitting it.
@@ -242,7 +297,6 @@ The internal representation is metres as `float64`.
 
 ## Open decisions before implementation
 
-- Confirm Leica's advertised name and the exact service/characteristic UUIDs.
 - Decide whether a single discovered device should require confirmation or be
   selected automatically by default.
 - Decide the Linux support contract, particularly for Wayland: native injection

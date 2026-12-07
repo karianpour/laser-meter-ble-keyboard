@@ -1,0 +1,105 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		AF7F8224B2D24FDFBCAA50C7 /* BGDLogo.png in Resources */ = {isa = PBXBuildFile; fileRef = 58509059532A433A998CEFDD /* BGDLogo.png */; };
+		58509059532A433A998CEFDD /* BGDLogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Artwork/BGDLogo.png; sourceTree = "<group>"; };
+		8F96E273829C4A049120B066 /* KeyboardOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardOutputTests.swift"; sourceTree = "<group>"; };
+		93E4C271AD2746E49120B066 /* KeyboardOutputTests in Sources */ = {isa = PBXBuildFile; fileRef = 8F96E273829C4A049120B066 /* KeyboardOutputTests.swift */; };
+		227AB4205F1B4933BE872C5B /* ProfileTests KeyboardOutput.swift */ = {isa = PBXBuildFile; fileRef = 54511D25EB65B24DFF9562C7 /* KeyboardOutput.swift */; };
+		518AB908DDDD461395409F37 /* LaserMeter.icns in Resources */ = {isa = PBXBuildFile; fileRef = 24EF42B1A56E44D6BF742AF4 /* LaserMeter.icns */; };
+		24EF42B1A56E44D6BF742AF4 /* LaserMeter.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Artwork/LaserMeter.icns; sourceTree = "<group>"; };
+		03A8C05EBD1DF38EF6893551 /* ProfileTests ProfileTests.swift */ = {isa = PBXBuildFile; fileRef = A76BC32744BCC18A40865F46 /* ProfileTests.swift */; };
+		1F36768ED693C6D90CF75971 /* Laser Meter Keyboard MeterSession.swift */ = {isa = PBXBuildFile; fileRef = 6F84A92C7D207004B0EF8C40 /* MeterSession.swift */; };
+		1FA4534EB3BD67907ABB1FFA /* Laser Meter Keyboard Profile.swift */ = {isa = PBXBuildFile; fileRef = 4C0E907EC3E846C23C43D5A0 /* Profile.swift */; };
+		2A0C1826C248D4901A6932A5 /* Laser Meter Keyboard ProfileCatalog.swift */ = {isa = PBXBuildFile; fileRef = 527FC013EC9BA5032B80077D /* ProfileCatalog.swift */; };
+		2E8E74510E8AD10C80357038 /* ProfileTests ProfileCatalog.swift */ = {isa = PBXBuildFile; fileRef = 527FC013EC9BA5032B80077D /* ProfileCatalog.swift */; };
+		5A86FA5B88C30DCCB413F4F3 /* Laser Meter Keyboard ProfileViews.swift */ = {isa = PBXBuildFile; fileRef = 3E419FE2558D890EF37319EE /* ProfileViews.swift */; };
+		5EF772C44557BC0A02BC2CC1 /* ProfileTests Profile.swift */ = {isa = PBXBuildFile; fileRef = 4C0E907EC3E846C23C43D5A0 /* Profile.swift */; };
+		6EAABFEF9BD4230BC9FE5CFC /* Laser Meter Keyboard LaserMeterApp.swift */ = {isa = PBXBuildFile; fileRef = D13ED8D615E239A343868A04 /* LaserMeterApp.swift */; };
+		A7A62A39B248C9F5A633758F /* Laser Meter Keyboard profiles.json */ = {isa = PBXBuildFile; fileRef = 10396DA1DCC03FD51AF0FAEF /* profiles.json */; };
+		DF4F9F6F902E9F032BC1A4BF /* Laser Meter Keyboard KeyboardOutput.swift */ = {isa = PBXBuildFile; fileRef = 54511D25EB65B24DFF9562C7 /* KeyboardOutput.swift */; };
+		F28242D81EB223031D7C93A5 /* Laser Meter Keyboard FinderView.swift */ = {isa = PBXBuildFile; fileRef = 55217DE843A40FCF61B17BD4 /* FinderView.swift */; };
+		FE24D277C7AADA7F2EE454F4 /* ProfileTests profiles.json */ = {isa = PBXBuildFile; fileRef = 10396DA1DCC03FD51AF0FAEF /* profiles.json */; };
+		10396DA1DCC03FD51AF0FAEF /* profiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "../internal/device/profiles.json"; sourceTree = "<group>"; };
+		32D7F2C26AB8EE7B40E6EC5C /* Laser Meter Keyboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Laser Meter Keyboard.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E419FE2558D890EF37319EE /* ProfileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileViews.swift"; sourceTree = "<group>"; };
+		4C0E907EC3E846C23C43D5A0 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Profile.swift"; sourceTree = "<group>"; };
+		527FC013EC9BA5032B80077D /* ProfileCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileCatalog.swift"; sourceTree = "<group>"; };
+		54511D25EB65B24DFF9562C7 /* KeyboardOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardOutput.swift"; sourceTree = "<group>"; };
+		55217DE843A40FCF61B17BD4 /* FinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FinderView.swift"; sourceTree = "<group>"; };
+		6F84A92C7D207004B0EF8C40 /* MeterSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeterSession.swift"; sourceTree = "<group>"; };
+		9AC3B5AD93CBC0305C62F78F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		A76BC32744BCC18A40865F46 /* ProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileTests.swift"; sourceTree = "<group>"; };
+		C525B6EA7C1B219FCF41ED54 /* ProfileTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "ProfileTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D13ED8D615E239A343868A04 /* LaserMeterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LaserMeterApp.swift"; sourceTree = "<group>"; };
+		44CB005EE2E65D9CC817B0A0 /* Root */ = {isa = PBXGroup; children = ( 58509059532A433A998CEFDD /* BGDLogo.png */, 24EF42B1A56E44D6BF742AF4 /* LaserMeter.icns */, CAF85B0888D78F1F83771A07 /* Sources */, E5C9D7030BADA2FE792AD7E4 /* Tests */, 10396DA1DCC03FD51AF0FAEF /* profiles.json */, 9AC3B5AD93CBC0305C62F78F /* Info.plist */, 4EDC8BFAFC6BD936B849F38C /* Products */, ); sourceTree = "<group>"; };
+		4EDC8BFAFC6BD936B849F38C /* Products */ = {isa = PBXGroup; children = ( 32D7F2C26AB8EE7B40E6EC5C /* Laser Meter Keyboard.app */, C525B6EA7C1B219FCF41ED54 /* ProfileTests.xctest */, ); name = Products; sourceTree = "<group>"; };
+		CAF85B0888D78F1F83771A07 /* Sources */ = {isa = PBXGroup; children = ( 55217DE843A40FCF61B17BD4 /* FinderView.swift */, 54511D25EB65B24DFF9562C7 /* KeyboardOutput.swift */, D13ED8D615E239A343868A04 /* LaserMeterApp.swift */, 6F84A92C7D207004B0EF8C40 /* MeterSession.swift */, 4C0E907EC3E846C23C43D5A0 /* Profile.swift */, 527FC013EC9BA5032B80077D /* ProfileCatalog.swift */, 3E419FE2558D890EF37319EE /* ProfileViews.swift */, ); path = Sources; sourceTree = "<group>"; };
+		E5C9D7030BADA2FE792AD7E4 /* Tests */ = {isa = PBXGroup; children = ( 8F96E273829C4A049120B066 /* KeyboardOutputTests.swift */, A76BC32744BCC18A40865F46 /* ProfileTests.swift */, ); path = Tests; sourceTree = "<group>"; };
+		13AFC5E28853E68D3AC103D6 /* ProfileTests */ = {isa = PBXNativeTarget; buildConfigurationList = EF20AC561D0B0B6AC3003725 /* ProfileTests configurations */; buildPhases = ( 443F5754C64437B6B408267F /* ProfileTests Sources */, D1C8F3A08CCA90FC681CC32B /* ProfileTests Resources */, ); buildRules = (); dependencies = (); name = "ProfileTests"; productName = "ProfileTests"; productReference = C525B6EA7C1B219FCF41ED54 /* ProfileTests.xctest */; productType = "com.apple.product-type.bundle.unit-test"; };
+		9F7E3EDB935C5BB7DB8D0F5D /* Laser Meter Keyboard */ = {isa = PBXNativeTarget; buildConfigurationList = 61C3BF58EA51D093B23E7DB7 /* Laser Meter Keyboard configurations */; buildPhases = ( 9934599876589C5903267A4C /* Laser Meter Keyboard Sources */, A9773E1A3E2D64B408FA3D22 /* Laser Meter Keyboard Resources */, ); buildRules = (); dependencies = (); name = "Laser Meter Keyboard"; productName = "Laser Meter Keyboard"; productReference = 32D7F2C26AB8EE7B40E6EC5C /* Laser Meter Keyboard.app */; productType = "com.apple.product-type.application"; };
+		985959785319747668373CC6 /* Project */ = {isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; }; buildConfigurationList = 9CFF64D8AE28E83EB00193AA /* Project configurations */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 44CB005EE2E65D9CC817B0A0 /* Root */; productRefGroup = 4EDC8BFAFC6BD936B849F38C /* Products */; projectDirPath = ""; projectRoot = ""; targets = ( 9F7E3EDB935C5BB7DB8D0F5D /* Laser Meter Keyboard */, 13AFC5E28853E68D3AC103D6 /* ProfileTests */, ); };
+		A9773E1A3E2D64B408FA3D22 /* Laser Meter Keyboard Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ( AF7F8224B2D24FDFBCAA50C7 /* BGDLogo.png in Resources */, 518AB908DDDD461395409F37 /* LaserMeter.icns in Resources */, A7A62A39B248C9F5A633758F /* Laser Meter Keyboard profiles.json */, ); runOnlyForDeploymentPostprocessing = 0; };
+		D1C8F3A08CCA90FC681CC32B /* ProfileTests Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ( FE24D277C7AADA7F2EE454F4 /* ProfileTests profiles.json */, ); runOnlyForDeploymentPostprocessing = 0; };
+		443F5754C64437B6B408267F /* ProfileTests Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( 93E4C271AD2746E49120B066 /* KeyboardOutputTests in Sources */, 227AB4205F1B4933BE872C5B /* ProfileTests KeyboardOutput.swift */, 03A8C05EBD1DF38EF6893551 /* ProfileTests ProfileTests.swift */, 5EF772C44557BC0A02BC2CC1 /* ProfileTests Profile.swift */, 2E8E74510E8AD10C80357038 /* ProfileTests ProfileCatalog.swift */, ); runOnlyForDeploymentPostprocessing = 0; };
+		9934599876589C5903267A4C /* Laser Meter Keyboard Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( F28242D81EB223031D7C93A5 /* Laser Meter Keyboard FinderView.swift */, DF4F9F6F902E9F032BC1A4BF /* Laser Meter Keyboard KeyboardOutput.swift */, 6EAABFEF9BD4230BC9FE5CFC /* Laser Meter Keyboard LaserMeterApp.swift */, 1F36768ED693C6D90CF75971 /* Laser Meter Keyboard MeterSession.swift */, 1FA4534EB3BD67907ABB1FFA /* Laser Meter Keyboard Profile.swift */, 2A0C1826C248D4901A6932A5 /* Laser Meter Keyboard ProfileCatalog.swift */, 5A86FA5B88C30DCCB413F4F3 /* Laser Meter Keyboard ProfileViews.swift */, ); runOnlyForDeploymentPostprocessing = 0; };
+		06D9FAC4492C016BD6137653 /* Project Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			}; name = Release; };
+		1FAED43CEFBEE73625CC679B /* ProfileTests Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.lasermeter.keyboard.tests;
+				PRODUCT_NAME = ProfileTests;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			}; name = Release; };
+		772EEB6AD63DE94582E29D99 /* ProfileTests Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.lasermeter.keyboard.tests;
+				PRODUCT_NAME = ProfileTests;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		9573E90417FAC6B5E3A8E67C /* Laser Meter Keyboard Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = org.lasermeter.keyboard;
+				PRODUCT_NAME = "Laser Meter Keyboard";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			}; name = Release; };
+		E20609128BE34B268B1C1700 /* Project Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				ENABLE_TESTABILITY = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			}; name = Debug; };
+		EE5139998B1320638014F674 /* Laser Meter Keyboard Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = YES;
+				INFOPLIST_FILE = Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = org.lasermeter.keyboard;
+				PRODUCT_NAME = "Laser Meter Keyboard";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		61C3BF58EA51D093B23E7DB7 /* Laser Meter Keyboard configurations */ = {isa = XCConfigurationList; buildConfigurations = ( EE5139998B1320638014F674 /* Laser Meter Keyboard Debug */, 9573E90417FAC6B5E3A8E67C /* Laser Meter Keyboard Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		9CFF64D8AE28E83EB00193AA /* Project configurations */ = {isa = XCConfigurationList; buildConfigurations = ( E20609128BE34B268B1C1700 /* Project Debug */, 06D9FAC4492C016BD6137653 /* Project Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		EF20AC561D0B0B6AC3003725 /* ProfileTests configurations */ = {isa = XCConfigurationList; buildConfigurations = ( 772EEB6AD63DE94582E29D99 /* ProfileTests Debug */, 1FAED43CEFBEE73625CC679B /* ProfileTests Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 985959785319747668373CC6 /* Project */;
+}

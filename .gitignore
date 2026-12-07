@@ -4,3 +4,7 @@
 
 # Editor and operating-system files.
 .DS_Store
+
+# Local macOS app builds and per-user Xcode settings.
+/macos/build/
+xcuserdata/

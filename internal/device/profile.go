@@ -2,7 +2,10 @@ package device
 
 import (
 	"bytes"
+	_ "embed"
 	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -24,36 +27,42 @@ type Profile struct {
 	Decode             func([]byte) (float64, error) // metres
 }
 
+//go:embed profiles.json
+var builtInCatalog []byte
+
 func Profiles() []Profile {
-	return []Profile{
-		{
-			ID: "tlm165s", DisplayName: "TLM165s",
-			MatchesName:        func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), "TLM165s") },
-			ServiceUUID:        uuid("0000cafe-0000-1000-8000-00805f9b34fb"),
-			CharacteristicUUID: uuid("0000fff2-0000-1000-8000-00805f9b34fb"),
-			Decode:             decodeTLM,
-		},
-		{
-			ID: "leica-disto", DisplayName: "Leica DISTO",
-			MatchesName: func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), "DISTO 24252842") },
-			// These are the Leica UUIDs retained in the original proof of concept.
-			ServiceUUID:        uuid("3ab10100-f831-4395-b29d-570977d5bf94"),
-			CharacteristicUUID: uuid("3ab10101-f831-4395-b29d-570977d5bf94"),
-			Decode:             decodeLeica,
-		},
-		{
-			ID: "bosch-glm50c", DisplayName: "Bosch GLM 50 C",
-			MatchesName:        func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), "Bosch GLM50C x5641") },
-			ServiceUUID:        uuid("00005301-0000-0041-5253-534f46540000"),
-			CharacteristicUUID: uuid("00004301-0000-0041-5253-534f46540000"),
-			StartCommand:       []byte{0xc0, 0x55, 0x02, 0x01, 0x00, 0x1a}, // enable automatic measurement transfer
-			Decode:             decodeBosch,
-		},
+	var rows []struct {
+		ID, Name, Match, Service, Characteristic, Decoder, StartCommand string
 	}
+	if err := json.Unmarshal(builtInCatalog, &rows); err != nil {
+		panic(err)
+	}
+	profiles := make([]Profile, 0, len(rows))
+	for _, row := range rows {
+		command, err := hex.DecodeString(strings.Join(strings.Fields(row.StartCommand), ""))
+		if err != nil {
+			panic(err)
+		}
+		decoder := map[string]func([]byte) (float64, error){
+			"tlm": decodeTLM, "float32": decodeLeica, "bosch": decodeBosch,
+		}[row.Decoder]
+		if decoder == nil {
+			panic("unknown built-in measurement decoder: " + row.Decoder)
+		}
+		profiles = append(profiles, Profile{
+			ID: row.ID, DisplayName: row.Name,
+			MatchesName: func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), row.Match) },
+			ServiceUUID: uuid(row.Service), CharacteristicUUID: uuid(row.Characteristic),
+			StartCommand: command, Decode: decoder,
+		})
+	}
+	return profiles
 }
 
+var knownProfiles = Profiles()
+
 func Find(name string) (Profile, bool) {
-	for _, profile := range Profiles() {
+	for _, profile := range knownProfiles {
 		if profile.MatchesName(name) {
 			return profile, true
 		}

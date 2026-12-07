@@ -1,0 +1,20 @@
+[
+  {
+    "id": "tlm165s", "name": "TLM165s", "match": "TLM165s",
+    "service": "0000cafe-0000-1000-8000-00805f9b34fb",
+    "characteristic": "0000fff2-0000-1000-8000-00805f9b34fb",
+    "decoder": "tlm", "startCommand": ""
+  },
+  {
+    "id": "leica-disto", "name": "Leica DISTO", "match": "DISTO 24252842",
+    "service": "3ab10100-f831-4395-b29d-570977d5bf94",
+    "characteristic": "3ab10101-f831-4395-b29d-570977d5bf94",
+    "decoder": "float32", "startCommand": ""
+  },
+  {
+    "id": "bosch-glm50c", "name": "Bosch GLM 50 C", "match": "Bosch GLM50C x5641",
+    "service": "00005301-0000-0041-5253-534f46540000",
+    "characteristic": "00004301-0000-0041-5253-534f46540000",
+    "decoder": "bosch", "startCommand": "c0 55 02 01 00 1a"
+  }
+]
