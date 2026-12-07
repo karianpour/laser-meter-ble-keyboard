@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"charm.land/huh/v2"
 	"github.com/example/laser-meter-ble-keyboard/internal/device"
@@ -34,11 +35,49 @@ type options struct {
 }
 
 type discovered struct {
-	address string
-	name    string
-	rssi    int
-	profile device.Profile
-	result  bluetooth.ScanResult
+	address    string
+	name       string
+	rssi       int
+	profile    device.Profile
+	bleAddress bluetooth.Address
+}
+
+type scanResults struct {
+	supported   []discovered
+	unsupported []discovered
+}
+
+type scanEntries map[string]discovered
+
+func (entries scanEntries) record(entry discovered) {
+	previous := entries[entry.address]
+	profile, supported := device.Find(entry.name)
+	if supported {
+		entry.profile = profile
+	} else if previous.profile.ID != "" || strings.TrimSpace(entry.name) == "" {
+		entry.name, entry.profile = previous.name, previous.profile
+	}
+	entries[entry.address] = entry
+}
+
+func (entries scanEntries) results() scanResults {
+	var results scanResults
+	for _, entry := range entries {
+		if entry.profile.ID == "" {
+			results.unsupported = append(results.unsupported, entry)
+		} else {
+			results.supported = append(results.supported, entry)
+		}
+	}
+	for _, group := range [][]discovered{results.supported, results.unsupported} {
+		sort.Slice(group, func(i, j int) bool {
+			if group[i].name == group[j].name {
+				return group[i].address < group[j].address
+			}
+			return group[i].name < group[j].name
+		})
+	}
+	return results
 }
 
 func Run(args []string) int {
@@ -66,11 +105,11 @@ func Run(args []string) int {
 		return 1
 	}
 	if options.list {
-		printDevices(devices)
+		printDevices(devices.supported)
 		return 0
 	}
 
-	selected, action := choose(devices, options.device)
+	selected, action := choose(devices, options.device, promptMenu)
 	if action == "quit" {
 		return 0
 	}
@@ -126,20 +165,21 @@ func printBanner(options options) {
 	fmt.Printf("\n╭──────────────────────────────────────╮\n│       LASER METER · BLE KEYBOARD      │\n╰──────────────────────────────────────╯\n  %s · format: %s\n\n", mode, options.format)
 }
 
-func scan(adapter *bluetooth.Adapter, timeout time.Duration) ([]discovered, error) {
-	fmt.Printf("⌁ Scanning for supported meters for %s…\n", timeout.Round(time.Second))
-	entries := map[string]discovered{}
+func scan(adapter *bluetooth.Adapter, timeout time.Duration) (scanResults, error) {
+	fmt.Printf("⌁ Scanning for BLE devices for %s…\n", timeout.Round(time.Second))
+	entries := scanEntries{}
 	var lock sync.Mutex
 	done := make(chan error, 1)
 	go func() {
 		done <- adapter.Scan(func(_ *bluetooth.Adapter, result bluetooth.ScanResult) {
-			profile, supported := device.Find(result.LocalName())
-			if !supported {
-				return
+			entry := discovered{
+				address:    result.Address.String(),
+				bleAddress: result.Address,
+				name:       result.LocalName(),
+				rssi:       int(result.RSSI),
 			}
-			entry := discovered{address: result.Address.String(), name: result.LocalName(), rssi: int(result.RSSI), profile: profile, result: result}
 			lock.Lock()
-			entries[entry.address] = entry
+			entries.record(entry)
 			lock.Unlock()
 		})
 	}()
@@ -148,17 +188,17 @@ func scan(adapter *bluetooth.Adapter, timeout time.Duration) ([]discovered, erro
 	select {
 	case err := <-done:
 		if err != nil {
-			return nil, err
+			return scanResults{}, err
 		}
 	case <-timer.C:
 		adapter.StopScan()
 		select {
 		case err := <-done:
 			if err != nil {
-				return nil, err
+				return scanResults{}, err
 			}
 		case <-time.After(4 * time.Second):
-			return nil, errScanStopTimedOut
+			return scanResults{}, errScanStopTimedOut
 		}
 	}
 	if !timer.Stop() {
@@ -168,13 +208,8 @@ func scan(adapter *bluetooth.Adapter, timeout time.Duration) ([]discovered, erro
 		}
 	}
 	lock.Lock()
-	devices := make([]discovered, 0, len(entries))
-	for _, entry := range entries {
-		devices = append(devices, entry)
-	}
-	lock.Unlock()
-	sort.Slice(devices, func(i, j int) bool { return devices[i].name < devices[j].name })
-	return devices, nil
+	defer lock.Unlock()
+	return entries.results(), nil
 }
 
 func printDevices(devices []discovered) {
@@ -188,22 +223,33 @@ func printDevices(devices []discovered) {
 	}
 }
 
-func choose(devices []discovered, requested string) (*discovered, string) {
+type menuPrompt func(title, description string, choices []huh.Option[string]) (string, error)
+
+func promptMenu(title, description string, choices []huh.Option[string]) (string, error) {
+	var answer string
+	err := huh.NewSelect[string]().Title(title).Description(description).Options(choices...).Value(&answer).Run()
+	return answer, err
+}
+
+func choose(results scanResults, requested string, prompt menuPrompt) (*discovered, string) {
+	devices := results.supported
 	if requested != "" {
 		for i := range devices {
 			if strings.EqualFold(requested, devices[i].address) || strings.EqualFold(strings.TrimSpace(requested), strings.TrimSpace(devices[i].name)) {
 				return &devices[i], ""
 			}
 		}
-		fmt.Printf("\n  No discovered device matches %q; choose from this scan instead.\n", requested)
+		fmt.Printf("\n  No supported device matches %q; choose from this scan instead.\n", requested)
 	}
 
-	const (
-		rescanChoice  = "__rescan__"
-		restartChoice = "__restart__"
-		quitChoice    = "__quit__"
-	)
-	choices := make([]huh.Option[string], 0, len(devices)+3)
+	title := "Choose a laser meter"
+	if len(devices) == 0 {
+		title = "No supported meters found"
+		if len(results.unsupported) == 0 {
+			title = "No BLE devices were seen during this scan"
+		}
+	}
+	choices := make([]huh.Option[string], 0, len(devices)+4)
 	byAddress := make(map[string]*discovered, len(devices))
 	for index := range devices {
 		entry := &devices[index]
@@ -211,39 +257,83 @@ func choose(devices []discovered, requested string) (*discovered, string) {
 		choices = append(choices, huh.NewOption(label, entry.address))
 		byAddress[entry.address] = entry
 	}
+	if count := len(results.unsupported); count > 0 {
+		choices = append(choices, huh.NewOption(fmt.Sprintf("View unsupported devices (%d)", count), "unsupported"))
+	}
 	choices = append(choices,
-		huh.NewOption("↻ Scan again", rescanChoice),
-		huh.NewOption("⟳ Restart Bluetooth", restartChoice),
-		huh.NewOption("Quit", quitChoice),
+		huh.NewOption("↻ Scan again", "rescan"),
+		huh.NewOption("⟳ Restart Bluetooth", "restart"),
+		huh.NewOption("Quit", "quit"),
 	)
 
-	var answer string
-	selector := huh.NewSelect[string]().
-		Title("Choose a laser meter").
-		Description("Use ↑/↓ (or j/k), then Enter. Esc cancels.").
-		Options(choices...).
-		Value(&answer)
-	if err := selector.Run(); err != nil {
-		if errors.Is(err, huh.ErrUserAborted) {
+	for {
+		answer, err := prompt(title, "Use ↑/↓ (or j/k), then Enter. Esc cancels.", choices)
+		if err == nil && answer == "unsupported" {
+			err = viewUnsupported(results.unsupported, prompt)
+			if err == nil {
+				continue
+			}
+		}
+		if err != nil {
+			if !errors.Is(err, huh.ErrUserAborted) {
+				fmt.Fprintln(os.Stderr, "✗ Device selector failed:", err)
+			}
 			return nil, "quit"
 		}
-		fmt.Fprintln(os.Stderr, "✗ Device selector failed:", err)
-		return nil, "quit"
+		if entry := byAddress[answer]; entry != nil {
+			return entry, ""
+		}
+		return nil, answer
 	}
-	switch answer {
-	case rescanChoice:
-		return nil, "rescan"
-	case restartChoice:
-		return nil, "restart"
-	case quitChoice:
-		return nil, "quit"
+}
+
+func viewUnsupported(devices []discovered, prompt menuPrompt) error {
+	const pageSize = 6
+	for start := 0; ; {
+		end := min(start+pageSize, len(devices))
+		title := fmt.Sprintf("Unsupported devices (%d–%d of %d)", start+1, end, len(devices))
+		var description strings.Builder
+		description.WriteString("These advertisements did not match a supported meter profile.")
+		for _, entry := range devices[start:end] {
+			name := strings.TrimSpace(entry.name)
+			if name == "" {
+				name = "(no name advertised)"
+			} else {
+				name = strings.Map(func(r rune) rune {
+					if unicode.IsPrint(r) {
+						return r
+					}
+					return '�'
+				}, name)
+			}
+			fmt.Fprintf(&description, "\n%s  ·  %s  ·  RSSI %d dBm", name, entry.address, entry.rssi)
+		}
+
+		choices := []huh.Option[string]{huh.NewOption("Back", "back")}
+		if end < len(devices) {
+			choices = append(choices, huh.NewOption("Next page", "next"))
+		}
+		if start > 0 {
+			choices = append(choices, huh.NewOption("Previous page", "previous"))
+		}
+		answer, err := prompt(title, description.String(), choices)
+		if err != nil {
+			return err
+		}
+		switch answer {
+		case "next":
+			start = end
+		case "previous":
+			start -= pageSize
+		default:
+			return nil
+		}
 	}
-	return byAddress[answer], ""
 }
 
 func connectAndListen(adapter *bluetooth.Adapter, selection discovered, options options, input <-chan string) string {
 	fmt.Printf("\n↗ Connecting to %s (%s)…\n", selection.profile.DisplayName, selection.address)
-	peripheral, err := adapter.Connect(selection.result.Address, bluetooth.ConnectionParams{})
+	peripheral, err := adapter.Connect(selection.bleAddress, bluetooth.ConnectionParams{})
 	if err != nil {
 		fmt.Println("✗ Connection failed:", err)
 		return "rescan"
@@ -258,6 +348,9 @@ func connectAndListen(adapter *bluetooth.Adapter, selection discovered, options 
 	measurements := make(chan float64, 8)
 	err = characteristic.EnableNotifications(func(raw []byte) {
 		value, decodeErr := selection.profile.Decode(raw)
+		if errors.Is(decodeErr, device.ErrNotMeasurement) {
+			return
+		}
 		if decodeErr != nil {
 			fmt.Printf("⚠ Ignored invalid %s packet: %v\n", selection.profile.DisplayName, decodeErr)
 			return
@@ -271,6 +364,21 @@ func connectAndListen(adapter *bluetooth.Adapter, selection discovered, options 
 	if err != nil {
 		fmt.Println("✗ Subscription failed:", err)
 		return "rescan"
+	}
+	if command := selection.profile.StartCommand; len(command) > 0 {
+		// On Linux the library exposes BlueZ's default write via WriteWithoutResponse.
+		write := characteristic.WriteWithoutResponse
+		if writer, ok := any(characteristic).(io.Writer); ok {
+			write = writer.Write
+		}
+		n, err := write(command)
+		if err == nil && n != len(command) {
+			err = io.ErrShortWrite
+		}
+		if err != nil {
+			fmt.Printf("✗ Could not start measurement transfer on %s: %v\n", selection.name, err)
+			return "rescan"
+		}
 	}
 
 	fmt.Printf("✓ Connected to %s. Listening for measurements.\n", selection.profile.DisplayName)

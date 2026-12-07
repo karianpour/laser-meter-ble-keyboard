@@ -1,7 +1,9 @@
 package device
 
 import (
+	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
 	"strconv"
@@ -10,12 +12,15 @@ import (
 	"tinygo.org/x/bluetooth"
 )
 
+var ErrNotMeasurement = errors.New("packet contains no distance reading")
+
 type Profile struct {
 	ID                 string
 	DisplayName        string
 	MatchesName        func(string) bool
 	ServiceUUID        bluetooth.UUID
 	CharacteristicUUID bluetooth.UUID
+	StartCommand       []byte                        // optional write after subscribing
 	Decode             func([]byte) (float64, error) // metres
 }
 
@@ -30,11 +35,19 @@ func Profiles() []Profile {
 		},
 		{
 			ID: "leica-disto", DisplayName: "Leica DISTO",
-			MatchesName: func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), "Leica DISTO") },
+			MatchesName: func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), "DISTO 24252842") },
 			// These are the Leica UUIDs retained in the original proof of concept.
 			ServiceUUID:        uuid("3ab10100-f831-4395-b29d-570977d5bf94"),
 			CharacteristicUUID: uuid("3ab10101-f831-4395-b29d-570977d5bf94"),
 			Decode:             decodeLeica,
+		},
+		{
+			ID: "bosch-glm50c", DisplayName: "Bosch GLM 50 C",
+			MatchesName:        func(name string) bool { return strings.EqualFold(strings.TrimSpace(name), "Bosch GLM50C x5641") },
+			ServiceUUID:        uuid("00005301-0000-0041-5253-534f46540000"),
+			CharacteristicUUID: uuid("00004301-0000-0041-5253-534f46540000"),
+			StartCommand:       []byte{0xc0, 0x55, 0x02, 0x01, 0x00, 0x1a}, // enable automatic measurement transfer
+			Decode:             decodeBosch,
 		},
 	}
 }
@@ -62,6 +75,17 @@ func decodeLeica(data []byte) (float64, error) {
 	}
 	metres := float64(math.Float32frombits(binary.LittleEndian.Uint32(data[:4])))
 	return validate(metres, nil)
+}
+
+func decodeBosch(data []byte) (float64, error) {
+	if !bytes.HasPrefix(data, []byte{0xc0, 0x55, 0x10, 0x06}) {
+		return 0, ErrNotMeasurement
+	}
+	if len(data) != 20 {
+		return 0, fmt.Errorf("expected 20 bytes in Bosch distance packet, got %d", len(data))
+	}
+	metres := math.Float32frombits(binary.LittleEndian.Uint32(data[7:11]))
+	return validate(float64(metres), nil)
 }
 
 func validate(value float64, err error) (float64, error) {

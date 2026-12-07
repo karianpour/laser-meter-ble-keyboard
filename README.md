@@ -25,6 +25,11 @@ first, so both Bluetooth and terminal-input state start clean. A scan that
 cannot stop within four seconds is also restarted automatically, which recovers
 from the Bluetooth-stack hang observed in the proof of concept.
 
+Choose **View unsupported devices** to see the advertised name, Bluetooth
+identifier, and signal strength of each device the scan could not match to a
+meter profile. **Back** returns to the meter menu with the same results. If the
+scan saw no BLE devices, the menu says so and offers **Scan again**.
+
 After a measurement has been typed and Enter has been sent, the CLI plays one
 confirmation beep. On macOS this is the system alert sound; Windows uses its
 native notification beep; Linux emits the terminal bell (whose audibility is
@@ -58,7 +63,8 @@ The first supported devices are:
 
 | Device | BLE advertised name | Measurement source | Decoder |
 | --- | --- | --- | --- |
-| Leica DISTO | `Leica DISTO` | Leica measurement notification characteristic (UUID to be confirmed from the existing commented configuration) | First 4 bytes as little-endian IEEE-754 `float32`, in metres |
+| Leica DISTO | `DISTO 24252842` | Leica measurement notification characteristic (UUID to be confirmed from the existing commented configuration) | First 4 bytes as little-endian IEEE-754 `float32`, in metres |
+| Bosch GLM 50 C | `Bosch GLM50C x5641` | AutoSync over the Bosch measurement characteristic | Single-distance readings in metres ([GLM 50 C protocol reference](https://github.com/tonygloaguen/GLM_tools#readme)) |
 | TLM165s | `TLM165s ` (including the currently observed trailing space) | Service `0000cafe-0000-1000-8000-00805f9b34fb`, characteristic `0000fff2-0000-1000-8000-00805f9b34fb` | `<DT…>` ASCII payload parsed as metres |
 
 The TLM name should be matched after trimming surrounding whitespace, while the
@@ -74,9 +80,9 @@ laser-meter-ble-keyboard
 
 1. Enable the local Bluetooth adapter.
 2. Scan for a bounded period (for example, 15–20 seconds).
-3. Keep only advertisements that match a supported device name.
-4. Show the discovered devices as a numbered interactive list, including
-   display name and Bluetooth address.
+3. Group advertisements by Bluetooth identifier and match supported meters by name.
+4. Show supported meters in the selection menu and offer a read-only list of
+   other devices seen during the scan.
 5. If exactly one device is found, still display it and select it only after a
    clear confirmation or an explicit documented auto-select option.
 6. Connect to the selected device, discover its service and characteristic, and
@@ -152,7 +158,7 @@ format the decoded measurement and pass it to `Keyboard`.
 
 ### Leica DISTO
 
-- Match advertised name `Leica DISTO`.
+- Match advertised name `DISTO 24252842`.
 - Re-use the Leica service and characteristic UUIDs from the existing PoC once
   they are identified/verified; they are not currently active in the PoC.
 - Require at least four notification bytes.
