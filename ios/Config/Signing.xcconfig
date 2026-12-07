@@ -1,0 +1,4 @@
+// Set your team or override these identifiers in an untracked Local.xcconfig.
+METER_APP_ID = com.flybgd.LaserMeter
+METER_GROUP_ID = group.$(METER_APP_ID)
+#include? "Local.xcconfig"
