@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		73C001000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 73C001000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		73C001000000000000000003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 73C001000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		00604D02A5787E44E1A4B6E7 /* LaserMeterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C13A4EB5700EC88DCD42793 /* LaserMeterApp.swift */; };
 		3474612C285277E4261A9F58 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B16B6325BA8F1CFBCC279108 /* Assets.xcassets */; };
 		35F72E8E3E1D718DD5F329BD /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0450DF11584F18B4E5D5E19 /* Profile.swift */; };
@@ -46,6 +48,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		73C001000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		17FA7BC9EC09FDB03214F1FF /* MeterSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterSession.swift; sourceTree = "<group>"; };
 		389D49FCC430768F8E7B7C5A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4B02BBBDCFBC40C61E61517C /* Meter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Meter.entitlements; sourceTree = "<group>"; };
@@ -125,6 +128,7 @@
 		87E89ABB4C1C551FE08D355D /* Config */ = {
 			isa = PBXGroup;
 			children = (
+				73C001000000000000000001 /* PrivacyInfo.xcprivacy */,
 				811A77D4C417876477335792 /* Signing.xcconfig */,
 				4B02BBBDCFBC40C61E61517C /* Meter.entitlements */,
 			);
@@ -232,6 +236,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				73C001000000000000000003 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,6 +244,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				73C001000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 				DB402D6F8B60BDF1DEF94A36 /* profiles.json in Resources */,
 				3474612C285277E4261A9F58 /* Assets.xcassets in Resources */,
 			);

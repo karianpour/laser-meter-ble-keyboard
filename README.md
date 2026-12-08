@@ -24,15 +24,35 @@ the same signer across updates.
    readings in the menu. To grant typing permission, choose **Open Accessibility Settings…**.
    Enable **Laser Meter Keyboard** under **Privacy & Security → Accessibility**.
    If it is missing, click **+** and select the copy of the app you run.
-   If a local rebuild is already listed as enabled but the meter menu reports
-   that macOS denied access, use **Show This App in Finder**. Remove the old
-   entry with **−**, then add that exact app with **+** to approve the new build.
-   Click the destination field and take a new measurement.
+   After granting access, reopen the app if its menu still asks for permission.
+   Close the meter menu, click the destination field, and take a new measurement.
    Each distance is typed in the selected unit, followed by Return and a confirmation
-   sound. If **Last reading** updates and typing still fails after enabling access,
-   choose **Quit and Reopen App…**, then **Find Meter…** to reconnect.
+   sound.
 3. Use **Reconnect** after a lost connection, or **Restart Bluetooth Session** to
    start a fresh scan. Output format, keyboard output and scan duration persist across launches.
+
+### Last reading updates, but the Mac does not type after a build change
+
+When **Last reading** updates, the meter is connected. If **Enable Keyboard
+Output** is on and the menu still asks to “allow this app to control this
+computer,” macOS may have an Accessibility approval for an older copy with the
+same name. A rebuild or a switch between the direct download and a signed
+archive can cause this.
+
+1. Quit any other running copy of Laser Meter Keyboard. In the copy you intend
+   to use, choose **Show This App in Finder**. Finder selects the exact app.
+2. Choose **Open Accessibility Settings…** in the meter menu. Under **System
+   Settings → Privacy & Security → Accessibility**, select the old **Laser Meter
+   Keyboard** entry and click **−**. Leave other apps’ permissions alone.
+3. Add the app Finder selected to the Accessibility list and switch it on.
+   You can drag the selected app into the list. To use the **+** button instead,
+   select the app in Finder and press **⌥⌘C** to copy its path. Click **+** in
+   Accessibility, press **⇧⌘G**, paste the path, press Return, and click **Open**.
+4. **Quit and reopen that same copy** to pick up the new approval. Use **Quit and
+   Reopen App…** in the meter menu, or quit and double-click the selected app
+   in Finder. Then choose **Find Meter…** and reconnect.
+5. Click into a blank TextEdit document and take a **new** measurement with the
+   meter menu closed. The number should appear in the document followed by Return.
 
 ### Add a meter to the device table
 
