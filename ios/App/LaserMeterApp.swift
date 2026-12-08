@@ -43,7 +43,10 @@ private struct MeterHome: View {
                 Toggle("Return after reading", isOn: $session.appendReturn)
                 Button("Set Up Keyboard…") { setup = true }
             }
-            Section { NavigationLink("Device Profiles") { ProfilesScreen(catalog: catalog) } }
+            Section {
+                NavigationLink("Device Profiles") { ProfilesScreen(catalog: catalog) }
+                NavigationLink("About") { AboutScreen() }
+            }
         }
         .navigationTitle("Laser Meter")
         .sheet(isPresented: $finder, onDismiss: { session.stopScan() }) {
@@ -64,6 +67,44 @@ private struct MeterHome: View {
                 .toolbar { Button("Done") { setup = false } }
             }
         }
+    }
+}
+
+private struct AboutScreen: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                Image("BGDLogo")
+                    .renderingMode(.original)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 252)
+                    .padding(24)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.white)
+                    .accessibilityLabel("Bruce Goldsmith Design")
+                Divider()
+                VStack(spacing: 12) {
+                    Text("Laser Meter Keyboard")
+                        .font(.title2.bold())
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Created and maintained by Bruce Goldsmith Design.")
+                    VStack(spacing: 4) {
+                        Text("Developers")
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Kayvan Arianpour")
+                        Text("Gunnar Goldsmith")
+                    }
+                    Link("www.flybgd.com", destination: URL(string: "https://www.flybgd.com/")!)
+                        .frame(minHeight: 44)
+                }
+                .multilineTextAlignment(.center)
+                .padding()
+            }
+        }
+        .navigationTitle("About")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

@@ -54,7 +54,7 @@ struct LaserMeterApp: App {
             Button("Restart Bluetooth Session") { showFinder(restart: true) }
             Divider()
             Button("About Laser Meter Keyboard") {
-                windows.show("About Laser Meter Keyboard", size: NSSize(width: 400, height: 260), resizable: false) {
+                windows.show("About Laser Meter Keyboard", size: NSSize(width: 400, height: 300), resizable: false) {
                     AboutView()
                 }
             }
@@ -120,7 +120,13 @@ private struct AboutView: View {
             VStack(spacing: 10) {
                 Text("Laser Meter Keyboard").font(.title2.bold())
                 Text("Created and maintained by Bruce Goldsmith Design.")
-                Text("Kayvan Arianpour and Gunnar Goldsmith")
+                VStack(spacing: 4) {
+                    Text("Developers")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Kayvan Arianpour")
+                    Text("Gunnar Goldsmith")
+                }
                 Link("www.flybgd.com", destination: URL(string: "https://www.flybgd.com/")!)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
